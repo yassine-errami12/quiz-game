@@ -1,0 +1,141 @@
+<!doctype html>
+<html>
+  <head>
+    <title>Quiz Game</title>
+    <link rel="stylesheet" href="style.css" />
+    <style>
+      body {
+        font-family: Arial;
+        background: linear-gradient(to right, #667eea, #764ba2);
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        height: 100vh;
+      }
+
+      .quiz-box {
+        background: white;
+        padding: 20px;
+        width: 350px;
+        border-radius: 10px;
+        text-align: center;
+      }
+
+      button {
+        width: 100%;
+        padding: 10px;
+        margin: 5px 0;
+        border: none;
+        border-radius: 5px;
+        cursor: pointer;
+        background: #667eea;
+        color: white;
+      }
+
+      button:hover {
+        opacity: 0.8;
+      }
+
+      .correct {
+        background: green !important;
+      }
+
+      .wrong {
+        background: red !important;
+      }
+
+      #result {
+        font-weight: bold;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="quiz-box">
+      <h2 id="question">Question</h2>
+      <div id="answers"></div>
+      <p id="result"></p>
+      <button id="next">Next</button>
+    </div>
+    <script>
+      const questions = [
+        {
+          question: "What is the capital of Germany?",
+          answers: ["Berlin", "Paris", "Rome", "Madrid"],
+          correct: 0,
+        },
+        {
+          question: "5 x 3 = ?",
+          answers: ["15", "10", "8", "20"],
+          correct: 0,
+        },
+      ];
+
+      let currentQuestion = 0;
+      let score = 0;
+      let answered = false;
+
+      const questionEl = document.getElementById("question");
+      const answersEl = document.getElementById("answers");
+      const resultEl = document.getElementById("result");
+      const nextBtn = document.getElementById("next");
+
+      function showQuestion() {
+        answered = false;
+        resultEl.textContent = "";
+        nextBtn.style.display = "none";
+
+        const q = questions[currentQuestion];
+        questionEl.textContent = q.question;
+        answersEl.innerHTML = "";
+
+        q.answers.forEach((answer, index) => {
+          const btn = document.createElement("button");
+          btn.textContent = answer;
+          btn.onclick = () => selectAnswer(index, btn);
+          answersEl.appendChild(btn);
+        });
+      }
+
+      function selectAnswer(index, button) {
+        if (answered) return;
+
+        answered = true;
+        const correctIndex = questions[currentQuestion].correct;
+        const buttons = answersEl.querySelectorAll("button");
+
+        buttons.forEach((btn, i) => {
+          if (i === correctIndex) {
+            btn.classList.add("correct");
+          }
+          if (i === index && index !== correctIndex) {
+            btn.classList.add("wrong");
+          }
+        });
+
+        if (index === correctIndex) {
+          resultEl.textContent = "Correct ✅";
+          score++;
+        } else {
+          resultEl.textContent = "Wrong ❌";
+        }
+
+        nextBtn.style.display = "block";
+      }
+
+      nextBtn.addEventListener("click", () => {
+        currentQuestion++;
+        if (currentQuestion < questions.length) {
+          showQuestion();
+        } else {
+          questionEl.textContent = "Quiz Finished!";
+          answersEl.innerHTML = "";
+          resultEl.textContent =
+            "Your score: " + score + "/" + questions.length;
+          nextBtn.style.display = "none";
+        }
+      });
+
+      showQuestion();
+    </script>
+  </body>
+</html>
